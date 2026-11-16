@@ -116,7 +116,7 @@ public class RedAuto extends OpMode {
             shooter = new Shooter(this);
 
             Scheduler.reset();
-            follower = Constants.create(hardwareMap);
+            follower = Constants.
             follower.setPose(Preload);
             follower.update();
         }
