@@ -15,7 +15,7 @@ public class Shooter {
 
     public static double kP = 0.00086324, kI = 0.00, kD = 0.0000000000003547002;
     private final PIDController velController;
-    public DcMotorEx shooter, shooter2;
+    public DcMotorEx shooter;
     public double targetRPM = 2650;
     public double ticksPerSecond;
     public Gamepad Driver1;
@@ -29,12 +29,8 @@ public class Shooter {
         Driver1 = opMode.gamepad1;
         telemetry = opMode.telemetry;
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
-        shooter2 = hardwareMap.get(DcMotorEx.class, "shooter2");
-
-        shooter2.setDirection(DcMotorSimple.Direction.REVERSE);
 
         shooter.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
-        shooter2.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
 
         velController = new PIDController(kP, kI, kD);
 
@@ -48,7 +44,6 @@ public class Shooter {
 
     public void runShooter() {
         shooter.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
-        shooter2.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
         ticksPerSecond = shooter.getVelocity();
         currentRPM = (ticksPerSecond / TICKS_PER_REV) * 60.0;
 
@@ -56,8 +51,6 @@ public class Shooter {
 
         double pid = velController.calculate(currentRPM, targetRPM);
         shooter.setPower(pid);
-        shooter2.setPower(pid);
-
 
         telemetry.addData("CloseCurrent RPM", currentRPM);
         telemetry.addData("CloseTarget RPM", targetRPM);
@@ -69,14 +62,11 @@ public class Shooter {
     }
     public void stopShooter() {
         shooter.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
-        shooter2.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         shooter.setPower(0);
-        shooter2.setPower(0);
     }
 
     public double rpm () {
         shooter.getVelocity();
-        shooter2.getVelocity();
         return rpm();
     }
 }
