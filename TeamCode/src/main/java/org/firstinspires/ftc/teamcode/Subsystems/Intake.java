@@ -11,6 +11,8 @@ public class Intake {
     Gamepad gamepad;
 
     double IntakeOn = 1;
+    double IntakeReverse = -1;
+    double IntakeStop = 0;
     public void init(HardwareMap hardWareMap) {
         intakeRight = hardWareMap.get(DcMotorEx.class, "intakeRight");
         intakeLeft = hardWareMap.get(DcMotorEx.class, "intakeLeft");
@@ -27,12 +29,12 @@ public class Intake {
         intakeLeft.setPower(IntakeOn);
     }
     public void reverse() {
-        intakeRight.setPower(-1);
-        intakeLeft.setPower(-1);
+        intakeRight.setPower(IntakeReverse);
+        intakeLeft.setPower(IntakeReverse);
     }
 
     public void stop() {
-        intakeRight.setPower(0);
-        intakeLeft.setPower(0);
+        intakeRight.setPower(IntakeStop);
+        intakeLeft.setPower(IntakeStop);
     }
 }

@@ -22,6 +22,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.PedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
+import org.firstinspires.ftc.teamcode.Subsystems.Linkage;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
 
 @Autonomous(name = "RedAuto")
@@ -29,12 +30,12 @@ public class RedAuto extends OpMode {
 
     private Follower follower;
     Intake intake;
+    Linkage linkage;
     Timer timer;
     Shooter shooter;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-        private final Pose StartingPos = poseFactory.of(38, 10, 90);
         private final Pose Preload = poseFactory.of(38, 10, 90);
         private final Pose shoot1 = poseFactory.of(38, 13, 75);
         private final Pose intake1 = poseFactory.of(3, 6, 176.71);
@@ -50,8 +51,6 @@ public class RedAuto extends OpMode {
         private final Pose parkStart = poseFactory.of(54, 124, 110);
         private final Pose park = poseFactory.of(5, 113, 90);
 
-
-        public Path Preload(){return line(StartingPos, Preload).linear(StartingPos, Preload);}
         public Path shoot1() {
             return line(Preload, shoot1).linear(Preload, shoot1);
         }
@@ -86,7 +85,20 @@ public class RedAuto extends OpMode {
                     Intake(),
                     follow(follower,intake1()),
                     Stop(),
-                    follow(follower,shoot2())
+                    Rev(),
+                    follow(follower,shoot2()),
+                    Shoot(),
+                    waitMs(1000),
+                    Stop(),
+                    FlowerIntake(),
+                    follow(follower, intake2()),
+                    Stop(),
+                    Rev(),
+                    follow(follower, shoot3()),
+                    Shoot(),
+                    waitMs(1000),
+                    Stop(),
+                    follow(follower, park())
             );
         }
         protected Command Rev() {
@@ -97,15 +109,24 @@ public class RedAuto extends OpMode {
             return instant(() -> intake.intake());
         }
 
+        protected Command FlowerIntake() {
+            return instant(() -> {
+                linkage.down();
+                intake.intake();
+            });
+        }
         protected Command Shoot() {
             return sequential(
-                    waitUntil(() -> shooter.rpm() > 600), //CHANGE TO CURRENT RPM AND CHANGE NUMBER
+                    waitUntil(() -> shooter.currentRPM > 600), //CHANGE NUMBER
                     instant(() -> intake.intake())
             );
         }
 
         protected Command Stop() {
-            return instant(() -> { shooter.stopShooter(); intake.stop();
+            return instant(() -> {
+                shooter.stopShooter();
+                intake.stop();
+                linkage.rest();
             });
         }
 
@@ -113,10 +134,11 @@ public class RedAuto extends OpMode {
         public void init() {
             intake = new Intake();
             timer = new Timer();
-            shooter = new Shooter(this);
+            shooter = new Shooter();
+            linkage = new Linkage();
 
             Scheduler.reset();
-            follower = Constants.
+            follower = Constants.create(hardwareMap);
             follower.setPose(Preload);
             follower.update();
         }
@@ -130,11 +152,5 @@ public class RedAuto extends OpMode {
         public void loop() {
             follower.update();
             Scheduler.execute();
-
-            telemetry.addData("X", follower.pose().x());
-            telemetry.addData("Y", follower.pose().y());
-            telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
-            telemetry.addData("Follower Mode", follower.mode());
-            telemetry.update();
         }
 }

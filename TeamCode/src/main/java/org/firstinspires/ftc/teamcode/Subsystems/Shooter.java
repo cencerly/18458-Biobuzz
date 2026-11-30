@@ -14,9 +14,9 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 public class Shooter {
 
     public static double kP = 0.00086324, kI = 0.00, kD = 0.0000000000003547002;
-    private final PIDController velController;
+    private PIDController velController;
     public DcMotorEx shooter;
-    public double targetRPM = 2650;
+    public double targetRPM = 3500;
     public double ticksPerSecond;
     public Gamepad Driver1;
 
@@ -24,23 +24,18 @@ public class Shooter {
 
     private static final double TICKS_PER_REV = 28;
 
-    public Shooter(OpMode opMode) {
-        HardwareMap hardwareMap = opMode.hardwareMap;
-        Driver1 = opMode.gamepad1;
-        telemetry = opMode.telemetry;
+    public void init(HardwareMap hardwareMap) {
+        Driver1 = new Gamepad();
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
 
         shooter.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+
+        shooter.setDirection(DcMotorSimple.Direction.REVERSE);
 
         velController = new PIDController(kP, kI, kD);
 
     }
     public double currentRPM = (ticksPerSecond / TICKS_PER_REV) * 60.0;
-    public void teleOp() {
-        ticksPerSecond = shooter.getVelocity();
-        currentRPM = (ticksPerSecond / TICKS_PER_REV) * 60.0;
-
-    }
 
     public void runShooter() {
         shooter.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
@@ -51,10 +46,6 @@ public class Shooter {
 
         double pid = velController.calculate(currentRPM, targetRPM);
         shooter.setPower(pid);
-
-        telemetry.addData("CloseCurrent RPM", currentRPM);
-        telemetry.addData("CloseTarget RPM", targetRPM);
-        telemetry.addData("Power", pid);
     }
 
     public void ReverseShooter() {

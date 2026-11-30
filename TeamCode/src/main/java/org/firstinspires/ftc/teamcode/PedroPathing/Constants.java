@@ -1,15 +1,21 @@
 package org.firstinspires.ftc.teamcode.PedroPathing;
 
+import com.pedropathing.algorithm.Foresight;
 import com.pedropathing.algorithm.ForesightConfig;
 import com.pedropathing.controllers.Controller;
+import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Matrix;
 import com.pedropathing.math.Vector2D;
+import com.pedropathing.revhub.drivetrains.Mecanum;
 import com.pedropathing.revhub.drivetrains.MecanumConfig;
 import com.pedropathing.revhub.localizers.Encoder;
+import com.pedropathing.revhub.localizers.PinpointLocalizer;
 import com.pedropathing.revhub.localizers.RevHubIMU;
 import com.pedropathing.revhub.localizers.TwoWheelConfig;
+import com.pedropathing.revhub.localizers.TwoWheelLocalizer;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class Constants {
     public static MecanumConfig driveConfig = new MecanumConfig(
@@ -66,4 +72,12 @@ public class Constants {
                 c.naturalStrafeDeceleration.set(69.33401782093298);
             }
     );
+
+    public static Follower create(HardwareMap hardwareMap) {
+        return new Follower(
+                new TwoWheelLocalizer(hardwareMap, localizerConfig),
+                new Mecanum(hardwareMap, driveConfig),
+                new Foresight(foresightConfig)
+        );
+    }
 }
