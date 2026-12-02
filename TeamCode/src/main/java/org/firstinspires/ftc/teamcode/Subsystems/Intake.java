@@ -19,7 +19,7 @@ public class Intake {
 
         intakeLeft.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
         intakeRight.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
-        intakeRight.setDirection(DcMotorSimple.Direction.REVERSE);
+        intakeLeft.setDirection(DcMotorSimple.Direction.REVERSE);
 
         gamepad = new Gamepad();
     }
