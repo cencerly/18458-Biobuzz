@@ -9,6 +9,7 @@ import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
+import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
@@ -36,69 +37,39 @@ public class RedAuto extends OpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-        private final Pose Preload = poseFactory.of(38, 10, 90);
-        private final Pose shoot1 = poseFactory.of(38, 13, 75);
-        private final Pose intake1 = poseFactory.of(3, 6, 176.71);
-        private final Pose intake1Control1 = poseFactory.of(37, 4, 0);
-        private final Pose intake1Segment1Start = poseFactory.of(3, 6, 70);
-        private final Pose intake1Segment1End = poseFactory.of(3, 6, 180);
-        private final Pose shoot2Start = poseFactory.of(3, 6, 180);
-        private final Pose shoot2 = poseFactory.of(54, 124, 110);
-        private final Pose shoot2Control1 = poseFactory.of(30, 40, 0);
-        private final Pose shoot2Control2 = poseFactory.of(28, 100, 0);
-        private final Pose intake2 = poseFactory.of(48, 138, 110);
-        private final Pose shoot3 = poseFactory.of(54, 124, 113.1986);
-        private final Pose parkStart = poseFactory.of(54, 124, 110);
-        private final Pose park = poseFactory.of(5, 113, 90);
+    private final Pose preload = poseFactory.of(58.1368, 10, 90);
+    private final Pose preload_2 = poseFactory.of(8.5649, 9.8451, 180);
+    private final Pose preload_2Segment1Start = poseFactory.of(8.5649, 9.8451, 90);
+    private final Pose preload_2Segment1End = poseFactory.of(8.5649, 9.8451, 180);
+    private final Pose preload_2Segment2Heading = poseFactory.of(8.5649, 9.8451, 180);
+    private final Pose collectStart = poseFactory.of(8.5649, 9.8451, 180);
+    private final Pose collect = poseFactory.of(47.1721, 123.9258, 90);
+    private final Pose shoot = poseFactory.of(47.2255, 131.5152, 90);
+    private final Pose park = poseFactory.of(8.0014, 107.9685, 90);
 
-        public Path shoot1() {
-            return line(Preload, shoot1).linear(Preload, shoot1);
-        }
+    public Path preload() {
+        return Paths.line(preload, preload_2).heading(Interpolator.piecewise().until(0.5, Interpolator.linear(preload_2Segment1Start, preload_2Segment1End)).until(1, Interpolator.constant(preload_2Segment2Heading)));
+    }
 
-        public Path intake1() {
-            return curve(shoot1, intake1Control1, intake1).heading(Interpolator.piecewise().until(0.5335, Interpolator.linear(intake1Segment1Start, intake1Segment1End)).until(1, Interpolator.tangent));
-        }
+    public Path collect() {
+        return Paths.line(collectStart, collect).linear(collectStart, collect);
+    }
 
-        public Path shoot2() {
-            return curve(shoot2Start, shoot2Control1, shoot2Control2, shoot2).linear(shoot2Start, shoot2);
-        }
+    public Path shoot() {
+        return Paths.line(collect, shoot).constant(shoot);
+    }
 
-        public Path intake2() {
-            return line(shoot2, intake2).constant(intake2);
-        }
-
-        public Path shoot3() {
-            return line(intake2, shoot3).reverseTangent();
-        }
-
-        public Path park() {
-            return line(parkStart, park).linear(parkStart, park);
+    public Path park() {
+        return Paths.line(shoot, park).constant(park);
     }
 
         private Command autoRoutine() {
             return sequential(
-                    follow(follower,shoot1()),
                     Rev(),
                     Shoot(),
-                    waitMs(1000),
                     Stop(),
                     Intake(),
-                    follow(follower,intake1()),
-                    Stop(),
-                    Rev(),
-                    follow(follower,shoot2()),
-                    Shoot(),
-                    waitMs(1000),
-                    Stop(),
-                    FlowerIntake(),
-                    follow(follower, intake2()),
-                    Stop(),
-                    Rev(),
-                    follow(follower, shoot3()),
-                    Shoot(),
-                    waitMs(1000),
-                    Stop(),
-                    follow(follower, park())
+
             );
         }
         protected Command Rev() {

@@ -27,7 +27,6 @@ public class Intake {
 
         gamepad = new Gamepad();
     }
-
     public void intake() {
         intakeRight.setPower(IntakeOn);
         intakeLeft.setPower(IntakeOn);
