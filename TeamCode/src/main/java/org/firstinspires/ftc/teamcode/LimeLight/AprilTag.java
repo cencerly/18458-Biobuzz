@@ -1,14 +1,19 @@
 package org.firstinspires.ftc.teamcode.LimeLight;
 
+import com.arcrobotics.ftclib.hardware.ServoEx;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
 public class AprilTag {
-    Servo turret;
+    CRServo leftTurret, rightTurret;
     Limelight3A limelight;
     double kP = 0.01484;
     double kD = 0.01224;
@@ -20,7 +25,8 @@ public class AprilTag {
     private final ElapsedTime timer = new ElapsedTime();
 
     public void init(HardwareMap hardwareMap) {
-        turret = hardwareMap.get(Servo.class, "turret");
+        leftTurret = hardwareMap.get(CRServo.class, "leftTurret");
+        rightTurret = hardwareMap.get(CRServo.class, "rightTurret");
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         limelight.pipelineSwitch(1);
     }
@@ -49,7 +55,8 @@ public class AprilTag {
         double deltaTime = timer.seconds();
         timer.reset();
         if (llResult == null) {
-            turret.setPosition(0);
+            leftTurret.setPower(0);
+            rightTurret.setPower(0);
             lastError = 0;
             return;
         }
@@ -68,8 +75,8 @@ public class AprilTag {
             power = Range.clip(pTerm + dTerm, -MAX_POWER, MAX_POWER);
         }
 
-        turret.setPosition(power);
+        leftTurret.setPower(power);
+        rightTurret.setPower(power);
         lastError = error;
-
     }
 }

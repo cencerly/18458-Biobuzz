@@ -126,7 +126,7 @@ public class RedAuto extends OpMode {
             return instant(() -> {
                 shooter.stopShooter();
                 intake.stop();
-                linkage.rest();
+                linkage.up();
             });
         }
 

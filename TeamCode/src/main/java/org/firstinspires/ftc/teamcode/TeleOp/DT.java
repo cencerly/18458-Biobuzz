@@ -37,9 +37,6 @@ public class DT extends LinearOpMode {
 
         rightBack.setDirection(DcMotorSimple.Direction.REVERSE);
         rightFront.setDirection(DcMotorSimple.Direction.REVERSE);
-        setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
-
 
         IMU.Parameters parameters = new IMU.Parameters(new RevHubOrientationOnRobot(
                 RevHubOrientationOnRobot.LogoFacingDirection.BACKWARD,

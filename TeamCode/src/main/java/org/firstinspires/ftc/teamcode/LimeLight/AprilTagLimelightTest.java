@@ -32,8 +32,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 public class AprilTagLimelightTest extends OpMode {
 
     private Limelight3A limelight;
-    private Servo turret;
-    private double targetx;
+    Servo leftTurret, rightTurret;
+    double targetx;
     private IMU imu;
     private int turretOscillationDirection;
     // public DcMotor RightFront, RightBack, LeftFront, LeftBack; // drive motors
@@ -51,7 +51,8 @@ public class AprilTagLimelightTest extends OpMode {
 
     @Override
     public void init() {
-        turret = hardwareMap.servo.get("turret");
+        leftTurret = hardwareMap.get(Servo.class, "leftTurret");
+        rightTurret = hardwareMap.get(Servo.class, "rightTurret");
         turretOscillationDirection = 0; // 0=left, 1=right
 
         // // drive motors
@@ -62,7 +63,7 @@ public class AprilTagLimelightTest extends OpMode {
 
         // limelight
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
-        limelight.pipelineSwitch(0);
+        limelight.pipelineSwitch(1);
         imu = hardwareMap.get(IMU.class, "imu");
         RevHubOrientationOnRobot revHubOrientationOnRobot = new RevHubOrientationOnRobot(RevHubOrientationOnRobot.LogoFacingDirection.BACKWARD,
                 RevHubOrientationOnRobot.UsbFacingDirection.LEFT);
@@ -105,7 +106,6 @@ public class AprilTagLimelightTest extends OpMode {
         //     RightFront.setPower(0);
         //     RightBack.setPower(0);
         // }
-
         // Get orientation and Tx, Ty, Ta
         YawPitchRollAngles orientation = imu.getRobotYawPitchRollAngles();
         limelight.updateRobotOrientation(orientation.getYaw());
@@ -121,36 +121,43 @@ public class AprilTagLimelightTest extends OpMode {
         if (llResult != null) {
             targetx = llResult.getTx();
             telemetry.addData("targetx", llResult.getTx());
-            if ((targetx <= -3.5) && (turret.getPosition() > 0.0025)) {
-                turret.setPosition(turret.getPosition() - 0.0020);
-            } else if ((targetx >= 3.5) && (turret.getPosition() < 0.9975)) {
-                turret.setPosition(turret.getPosition() + 0.0020);
+            if ((targetx <= -3.5) && (leftTurret.getPosition() > 0.0025)) {
+                leftTurret.setPosition(leftTurret.getPosition() - 0.0020);
+                rightTurret.setPosition(rightTurret.getPosition() - 0.0020);
+            } else if ((targetx >= 3.5) && (leftTurret.getPosition() < 0.9975)) {
+                leftTurret.setPosition(leftTurret.getPosition() + 0.0020);
+                rightTurret.setPosition(rightTurret.getPosition() + 0.0020);
             }
         }
 
         //Oscillation when not detecting AprilTag
         if ((llResult.getTx() == 0.0) && (llResult.getTy() == 0.0)) {
             telemetry.addData("Detection", "False");
-            if ((turretOscillationDirection == 1) && (turret.getPosition() < 0.996)) { //if its going right and less than 0.999
-                turret.setPosition(turret.getPosition() + 0.0035);
-                if (turret.getPosition() >= 0.996) {
-                    turret.setPosition(0.994);
+            if ((turretOscillationDirection == 1) && (leftTurret.getPosition() < 0.996)) { //if its going right and less than 0.999
+                leftTurret.setPosition(leftTurret.getPosition() + 0.0035);
+                rightTurret.setPosition(rightTurret.getPosition() + 0.0035);
+                if (leftTurret.getPosition() >= 0.996) {
+                    leftTurret.setPosition(0.994);
+                    rightTurret.setPosition(0.994);
                     turretOscillationDirection = 0; // now go left
                 }
-            } else if ((turretOscillationDirection == 0) && (turret.getPosition() > 0.0040)) { //if its going left and more than 0.001
-                turret.setPosition(turret.getPosition() - 0.0035);
-                if (turret.getPosition() <= 0.0040) {
-                    turret.setPosition(0.0045);
+            } else if ((turretOscillationDirection == 0) && (leftTurret.getPosition() > 0.0040)) { //if its going left and more than 0.001
+                leftTurret.setPosition(leftTurret.getPosition() - 0.0035);
+                rightTurret.setPosition(rightTurret.getPosition() - 0.0035);
+                if (leftTurret.getPosition() <= 0.0040) {
+                    leftTurret.setPosition(0.0045);
+                    rightTurret.setPosition(0.0045);
                     turretOscillationDirection = 1; // now go right
                 }
             } else {
                 telemetry.addData("ERROR!!", "NOT IN OSCILLATION RANGE");
-                turret.setPosition(0.5);
+                rightTurret.setPosition(0.5);
+                leftTurret.setPosition(0.5);
             }
         }
 
         telemetry.addData("Xseen", llResult.getTx());
-        telemetry.addData("turretPosition", turret.getPosition());
+        telemetry.addData("turretPosition", leftTurret.getPosition());
         telemetry.addData("turretOscillationDirection", turretOscillationDirection);
 
         telemetry.update();

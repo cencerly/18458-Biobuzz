@@ -10,8 +10,8 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 @Config
 public class Linkage {
-    private static final double REST_POSE = .628;
-    private static final double GRAB_POSE = .91;
+    private static final double UP = .4;
+    private static final double DOWN = .91;
     public Servo servo1, servo2;
     public HardwareMap hardwareMap;
     public IMU imu;
@@ -23,15 +23,16 @@ public class Linkage {
 
         servo1.setDirection(Servo.Direction.FORWARD);
         servo2.setDirection(Servo.Direction.REVERSE);
+
     }
-    public void rest() {
-        servo1.setPosition(REST_POSE);
-        servo2.setPosition(REST_POSE);
+    public void down() {
+        servo1.setPosition(DOWN);
+        servo2.setPosition(DOWN);
     }
 
-    public void down() {
-        servo1.setPosition(GRAB_POSE);
-        servo2.setPosition(GRAB_POSE);
+    public void up() {
+        servo1.setPosition(UP);
+        servo2.setPosition(UP);
         }
 }
 

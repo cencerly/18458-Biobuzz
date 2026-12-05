@@ -1,20 +1,22 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
 
+import static com.pedropathing.ivy.commands.Commands.instant;
+
 import com.acmerobotics.dashboard.config.Config;
 import com.arcrobotics.ftclib.controller.PIDController;
+import com.pedropathing.ivy.Command;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Gamepad;
-
-import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 @Config
 public class Shooter {
 
     public static double kP = 0.00086324, kI = 0.00, kD = 0.0000000000003547002;
     private PIDController velController;
-    public DcMotorEx shooter;
+    public DcMotor shooter;
     public double targetRPM = 3750;
     public double ticksPerSecond;
     public Gamepad Driver1;
@@ -23,11 +25,9 @@ public class Shooter {
 
     public void init(HardwareMap hardwareMap) {
         Driver1 = new Gamepad();
-        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
+        shooter = hardwareMap.get(DcMotor.class, "shooter");
 
-        shooter.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
-
-        shooter.setDirection(DcMotorSimple.Direction.REVERSE);
+        shooter.setDirection(DcMotor.Direction.REVERSE);
 
         velController = new PIDController(kP, kI, kD);
 
@@ -35,10 +35,6 @@ public class Shooter {
     public double currentRPM = (ticksPerSecond / TICKS_PER_REV) * 60.0;
 
     public void runShooter() {
-        shooter.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
-        ticksPerSecond = shooter.getVelocity();
-        currentRPM = (ticksPerSecond / TICKS_PER_REV) * 60.0;
-
         velController.setPID(kP, kI, kD);
 
         double pid = velController.calculate(currentRPM, targetRPM);
@@ -49,7 +45,10 @@ public class Shooter {
         shooter.setPower(-1);
     }
     public void stopShooter() {
-        shooter.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         shooter.setPower(0);
+    }
+
+    public Command Shoot() {
+        return instant(() -> { shooter.setPower(.7); });
     }
 }

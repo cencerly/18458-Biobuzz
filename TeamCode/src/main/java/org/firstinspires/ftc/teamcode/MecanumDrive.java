@@ -63,13 +63,13 @@ public final class MecanumDrive {
                 RevHubOrientationOnRobot.UsbFacingDirection.LEFT;
 
         // drive model parameters
-        public double inPerTick = 5.2547432443000396408886106235256e-4;
-        public double lateralInPerTick = 0.000363458288431157;
+        public double inPerTick = 0.007861442083282152;
+        public double lateralInPerTick = 4;
         public double trackWidthTicks = 19571.215244962743;
 
         // feedforward parameters (in tick units)
-        public double kS = 1.6860039475976207;
-        public double kV = 0.0000883812369245804;
+        public double kS = 1.7686548978139012;
+        public double kV = 0.00036246048119924586;
         public double kA = 0;
 
         // path profile parameters (in inches)
@@ -139,6 +139,9 @@ public final class MecanumDrive {
 
             // TODO: reverse encoders if needed
             //   leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
+
+            rightBack.setDirection(DcMotorSimple.Direction.REVERSE);
+            leftBack.setDirection(DcMotorSimple.Direction.REVERSE);
 
             this.pose = pose;
         }
@@ -245,7 +248,7 @@ public final class MecanumDrive {
 
         voltageSensor = hardwareMap.voltageSensor.iterator().next();
 
-        localizer = new DriveLocalizer(pose);
+        localizer = new TwoDeadWheelLocalizer(hardwareMap, lazyImu.get(), PARAMS.inPerTick, pose);
 
         FlightRecorder.write("MECANUM_PARAMS", PARAMS);
     }
