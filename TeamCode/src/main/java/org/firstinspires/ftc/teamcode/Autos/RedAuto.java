@@ -13,7 +13,9 @@ import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.CommandBuilder;
 import com.pedropathing.ivy.Scheduler;
+import com.pedropathing.ivy.commands.Commands;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
@@ -30,7 +32,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
 public class RedAuto extends OpMode {
 
     private Follower follower;
-    Intake intake;
+    static Intake intake;
     Linkage linkage;
     Timer timer;
     Shooter shooter;
@@ -68,10 +70,11 @@ public class RedAuto extends OpMode {
                     Rev(),
                     Shoot(),
                     Stop(),
-                    Intake(),
+                    Intake()
 
             );
         }
+
         protected Command Rev() {
         return instant(() -> shooter.runShooter());
         }
@@ -103,17 +106,16 @@ public class RedAuto extends OpMode {
 
             @Override
         public void init() {
-            intake = new Intake();
+            intake.init(hardwareMap);
             timer = new Timer();
             shooter = new Shooter();
             linkage = new Linkage();
 
             Scheduler.reset();
             follower = Constants.create(hardwareMap);
-            follower.setPose(Preload);
+            follower.setPose(preload);
             follower.update();
         }
-
         @Override
         public void start() {
             schedule(autoRoutine());

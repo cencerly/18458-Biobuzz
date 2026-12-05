@@ -12,7 +12,9 @@ import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.CommandBuilder;
 import com.pedropathing.ivy.Scheduler;
+import com.pedropathing.ivy.commands.Commands;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
@@ -21,6 +23,7 @@ import com.qualcomm.hardware.ams.AMSColorSensor;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.PedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
@@ -32,7 +35,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.Stopper;
 public class BlueAuto extends OpMode {
     private Follower follower;
     Limelight3A limelight;
-    Intake intake;
+    static Intake intake;
     Linkage linkage;
     Timer timer;
     Shooter shooter;
@@ -76,24 +79,30 @@ public class BlueAuto extends OpMode {
         );
     }
 
+    public static CommandBuilder Intake () {return Commands.instant(() -> intake.intake());
+
+    }
+
+
 //    private Command FirstTip() {
 //        return sequential(
 //
 //        );
 
     @Override
-public void init() {
-    intake.init(hardwareMap);
-    timer = new Timer();
-    shooter = new Shooter();
-    linkage = new Linkage();
-    stopper = new Stopper();
-    limelight = hardwareMap.get(Limelight3A.class, "limelight");
+    public void init() {
+        intake = new Intake();
+        intake.init(hardwareMap);
+        timer = new Timer();
+        shooter = new Shooter();
+        linkage = new Linkage();
+        stopper = new Stopper();
+        limelight = hardwareMap.get(Limelight3A.class, "limelight");
 
-    Scheduler.reset();
-    follower = Constants.create(hardwareMap);
-    follower.setPose(start);
-    follower.update();
+        Scheduler.reset();
+        follower = Constants.create(hardwareMap);
+        follower.setPose(start);
+        follower.update();
 
 }
     @Override
